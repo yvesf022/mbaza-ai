@@ -1,0 +1,298 @@
+﻿import { getLocalResponses } from './services/localData';
+
+import React, { useEffect, useRef, useState } from "react";
+import SourcesPanel from "./components/SourcesPanel";
+import OnboardingModal from "./components/OnboardingModal";
+import Spinner from "./components/Spinner";
+import { detectRedFlags } from "./services/redFlag";
+import "./index.css";
+
+/*
+  Futuristic Mbaza AI UI w/ streaming skeleton, source panel, onboarding, red-flag detection
+  Sections: home, medical, legal, ubusobanuzi
+*/
+
+export default function App() {
+  const [active, setActive] = useState("home");
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState({
+    medical: [{ role: "system", text: "Mbaza AI: Ubuvuzi (Rwanda Clinical Guidelines)" }],
+    legal: [{ role: "system", text: "Mbaza AI: Amategeko (Penal Code y'u Rwanda)" }],
+    ubusobanuzi: [{ role: "system", text: "Mbaza AI: Ubusobanuzi - Kinyarwanda â†’ EN / FR / CN" }]
+  });
+  const [isSending, setIsSending] = useState(false);
+  const [showSources, setShowSources] = useState(false);
+  const [sources, setSources] = useState([]); // list of {title, snippet, url}
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try { return localStorage.getItem("mbaza_seen") !== "1"; } catch { return true; }
+  });
+  const messagesRef = useRef();
+
+  useEffect(() => {
+    // auto-scroll to bottom
+    if (messagesRef.current) messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+  }, [messages, isSending]);
+
+  function openSection(s) {
+    setActive(s);
+    setInput("");
+  }
+
+  // Simulated streaming response to show skeleton/typing effect
+async function send() {
+  if (!input.trim() || isSending) return;
+  const key = active === "home" ? "medical" : active;
+
+  // append user message
+  setMessages(prev => {
+    const copy = { ...prev };
+    copy[key] = [...(copy[key] || []), { role: "user", text: input }];
+    return copy;
+  });
+
+  setIsSending(true);
+
+  // basic red-flag check (optional)
+  try {
+    const red = (typeof detectRedFlags === "function") ? detectRedFlags(input) : [];
+    if (red && red.length) {
+      setMessages(prev => {
+        const copy = { ...prev };
+        copy[key] = [...(copy[key] || []), { role: "assistant", text: "Mbaza AI: Ibyo wanditse birimo ibimenyetso by'ubutabazi. Niba uri mu kaga, hamagara serivisi z'ubutabazi ako kanya." }];
+        return copy;
+      });
+      setIsSending(false);
+      setInput("");
+      return;
+    }
+  } catch (err) {
+    console.warn("red-flag check error", err);
+  }
+
+  // try local JSON responses
+  try {
+    const data = await getLocalResponses(key);
+    if (data) {
+      const userText = (input || "").toLowerCase();
+      let reply = "Ndagerageza gusubiza...";
+
+      if (Array.isArray(data.responses)) {
+        const found = data.responses.find(r => userText.includes((r.q || "").toLowerCase()));
+        if (found) reply = found.a;
+      } else if (Array.isArray(data.entries)) {
+        const found = data.entries.find(e => userText.includes(((e.rw || "")).toLowerCase()));
+        if (found) reply = `EN: ${found.en} | FR: ${found.fr} | CN: ${found.cn}`;
+      }
+
+      setMessages(prev => {
+        const copy = { ...prev };
+        copy[key] = [...(copy[key] || []), { role: "assistant", text: reply }];
+        return copy;
+      });
+
+      setIsSending(false);
+      setInput("");
+      return;
+    }
+  } catch (err) {
+    console.warn("local lookup error:", err);
+  }
+
+  // fallback: append assistant placeholder and simulate typing (no await)
+  setMessages(prev => {
+    const copy = { ...prev };
+    copy[key] = [...(copy[key] || []), { role: "assistant", text: "" }];
+    return copy;
+  });
+
+  const simulated = [
+    "Ndumva ikibazo cyawe, reka ngusubize ngendeye kuri Rwanda Clinical Guidelines.",
+    " Ibisubizo byanjye bizaba bigizwe n'inama, ibimenyetso byo gushaka ubufasha bwihuse, n'inkozi z'amakuru."
+  ];
+
+  simulated.forEach((chunk, i) => {
+    setTimeout(() => {
+      setMessages(prev => {
+        const copy = { ...prev };
+        const arr = copy[key] || [];
+        const lastIndex = arr.length - 1;
+        const last = arr[lastIndex] || { role: "assistant", text: "" };
+        last.text = (last.text || "") + chunk;
+        arr[lastIndex] = last;
+        copy[key] = arr;
+        return copy;
+      });
+    }, i * 700);
+  });
+
+  // finalize after simulated stream
+  setTimeout(() => {
+    setSources([{ title: "Rwanda Clinical Guidelines - Sample", snippet: "Inama: reba ibimenyetso by'ingenzi kandi ushake umwuga niba bibaye ngombwa.", url: "#" }]);
+    setShowSources(true);
+    setIsSending(false);
+    setInput("");
+  }, simulated.length * 700 + 300);
+}
+
+
+
+
+  // demo sources
+  setSources([{ title: "Rwanda Clinical Guidelines - Sample", snippet: "Inama: reba ibimenyetso by'ingenzi kandi ushake umwuga niba bibaye ngombwa.", url: "#" }]);
+  setShowSources(true);
+
+  setIsSending(false);
+  setInput("");
+}
+
+
+    // add user message
+    setMessages(prev => ({ ...prev, [key]: [...(prev[key] || []), { role: "user", text: input }] }));
+    setIsSending(true);
+
+    // red-flag detection
+    const red = detectRedFlags(input);
+    if (red.length) {
+      setMessages(prev => ({ 
+        ...prev, 
+        [key]: [...(prev[key] || []), { role: "assistant", text: "Mbaza AI: Ibyo wanditse birimo ibimenyetso by'ubutabazi. Niba uri mu kaga, hamagara serivisi z'ubutabazi ako kanya." }]
+      }));
+      setIsSending(false);
+      setInput("");
+      return;
+    }
+
+    // show skeleton messages (streaming simulation)
+    const skeleton = { role: "assistant", text: "" };
+    setMessages(prev => ({ ...prev, [key]: [...(prev[key] || []), skeleton] }));
+
+    // streaming simulation: append partial text slowly
+    const simulated = [
+      "Ndumva ikibazo cyawe, reka ngusubize ngendeye kuri Rwanda Clinical Guidelines.",
+      " Ibisubizo byanjye biraba bigizwe n'inama, ubumenyi bwihuse n'uko washaka ubufasha bwihuse."
+    ];
+    for (let i = 0; i < simulated.length; i++) {
+      await new Promise(r => setTimeout(r, 700));
+      // update last assistant message partial
+      setMessages(prev => {
+        const copy = { ...prev };
+        const arr = copy[key] || [];
+        // replace last assistant (skeleton) with appended text
+        const last = arr[arr.length - 1] || { role: "assistant", text: "" };
+        last.text = (last.text || "") + simulated[i];
+        arr[arr.length - 1] = last;
+        copy[key] = arr;
+        return copy;
+      });
+    }
+
+    // attach fake sources (demo)
+    setSources([{ title: "Rwanda Clinical Guidelines - Section A", snippet: "Inama: saba ukobasuzuma umuriro uri hejuru y'igipimo ...", url: "#" }]);
+    setShowSources(true);
+
+    setIsSending(false);
+    setInput("");
+  }
+
+  const activeKey = active === "home" ? "medical" : active;
+  const thread = messages[activeKey] || [];
+
+  return (
+    <div className="futuristic-root">
+      <aside className="side" aria-label="Navigation">
+  <div className="logo" role="img" aria-label="Mbaza AI logo">Mbaza AI</div>
+
+  <nav className="nav" role="navigation">
+    <button className={`nav-item ${active === "home" ? "active" : ""}`} onClick={() => openSection("home")}>Ikaze</button>
+    <button className={`nav-item ${active === "medical" ? "active" : ""}`} onClick={() => openSection("medical")}>Ubuvuzi</button>
+    <button className={`nav-item ${active === "legal" ? "active" : ""}`} onClick={() => openSection("legal")}>Amategeko yâ€™u Rwanda</button>
+    <button className={`nav-item ${active === "ubusobanuzi" ? "active" : ""}`} onClick={() => openSection("ubusobanuzi")}>Ubusobanuzi bwâ€™indimi</button>
+  </nav>
+
+  <div className="side-foot">
+    <div className="author">Yves N & Alphonse M</div>
+    <div className="copy">Â© {new Date().getFullYear()} Mbaza AI</div>
+  </div>
+</aside>
+
+
+      <main className="main" role="main">
+        <header className="topbar">
+          <div className="top-title">Mbaza AI</div>
+          <div className="top-actions">
+            <button className="btn ghost" onClick={() => { setShowOnboarding(true); }}>Uburyo bwo gukoresha</button>
+          </div>
+        </header>
+
+        <section className="content" aria-live="polite">
+          {active === "home" && (
+            <div className="landing">
+              <div className="landing-left">
+                <h1>Murakaza neza â€” Nitwa <span className="neon">Mbaza AI</span></h1>
+                <p className="lead">
+  Ikaze kuri <span className="brand-text">Mbaza AI</span> â€” umufasha wawe wagufasha kunguka ubumenyi mu Kinyarwanda.
+  Ushobora kumbaza ibibazo bijyanye nâ€™ubuzima bw'umubiri wawe (ngendeye kuri <strong>Rwanda Clinical Guidelines</strong>),
+  kubijyanye nâ€™amategeko yâ€™u Rwanda (nkâ€™umwunganizi wawe mu byâ€™amategeko),
+  cyangwa se nkagufasha urugero : nko kugufasha kongera ubumenyi bwawe mu ndimi (<strong>Igifaransa</strong>, <strong>Icyongereza</strong>, <strong>Igishinwa</strong>).
+</p>
+
+                <div className="landing-ctas">
+                  <button className="btn primary" onClick={() => openSection("medical")}>Mbaza kuby'Ubuvuzi</button>
+                  <button className="btn outline" onClick={() => openSection("legal")}>Kubijyanye n'Amategeko</button>
+                  <button className="btn outline" onClick={() => openSection("ubusobanuzi")}>Ubusobanuzi</button>
+                </div>
+              </div>
+
+              <div className="landing-right">
+                <div className="glass-card">
+                  <div className="card-title">Uburyo bwo gukoresha</div>
+                  <ul>
+                    <li>Hitamo igice (Ubuvuzi / Amategeko / Ubusobanuzi).</li>
+                    <li>Andika ikibazo hasi, kanda <strong>Mbaza</strong>.</li>
+                    <li>Ibisubizo bizaza mu Kinyarwanda; buri gihe uzahabwa inama yo kugana umunyawuga wanyawe niba bikenewe.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {active !== "home" && (
+            <div className="chat-shell" role="region" aria-label="Chat area">
+              <div className="thread" ref={messagesRef}>
+                {thread.map((m, i) => (
+                  <div key={i} className={`bubble ${m.role === "assistant" ? "assistant" : m.role === "system" ? "system" : "user"}`}>
+                    <div className="txt">{m.text}</div>
+                  </div>
+                ))}
+                {isSending && <div className="skeleton-row"><div className="skeleton-line" /></div>}
+              </div>
+
+              <div className="composer" role="form" aria-label="Message composer">
+                <input
+                  aria-label="message-input"
+                  placeholder={active === "ubusobanuzi" ? "Andika ijambo cyangwa interuro..." : "Andika ikibazo cyawe..."}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") send(); }}
+                />
+                <button className="btn send" onClick={send} disabled={isSending}>
+  {isSending ? <span className="send-inner"><Spinner small /> Urimo kohereza...</span> : <>Mbaza <span className="icon">âœˆï¸</span></>}
+</button>
+
+              </div>
+
+              <div className="helpers">
+                <button className="link" onClick={() => setShowSources(s => !s)}>{showSources ? 'Funga Inkomoko' : 'Reba Inkomoko'}</button>
+                <span className="muted">Ibi ni iby'inyunganizi: Gana umunyamwuga igihe bikenewe.</span>
+              </div>
+
+              {showSources && <SourcesPanel sources={sources} />}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <OnboardingModal open={showOnboarding} onClose={() => { setShowOnboarding(false); localStorage.setItem("mbaza_seen","1"); }} />
+    </div>
+  );
+}

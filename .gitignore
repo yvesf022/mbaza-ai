@@ -1,0 +1,30 @@
+﻿# Node / React
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Build outputs
+client/build/
+server/dist/
+server/build/
+
+# Env & secrets
+.env
+server/.env
+client/.env
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+
+# Archives & large local zips
+*.zip
+*.7z
+*.rar
+
+# IDE
+.vscode/
+.idea/

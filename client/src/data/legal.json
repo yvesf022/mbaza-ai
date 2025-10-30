@@ -1,0 +1,7 @@
+{
+  "title":"Penal Code (sample)",
+  "responses":[
+    {"q":"theft","a":"Kwiba: biteganywa n'amategeko y'u Rwanda. Igihe hari ikibazo nyirizina, saba inama ya avocat."},
+    {"q":"assault","a":"Gukomeretsa: imihoho n'ibihano biterwa n'uburemere; reba ingingo z'amategeko y'u Rwanda."}
+  ]
+}

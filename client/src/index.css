@@ -1,0 +1,135 @@
+/* client/src/index.css — ChatGPT-like minimal UI, true black */
+:root{
+  --bg:#000000;
+  --panel:#0b0b0b;
+  --muted:#a8a8a8;
+  --text:#f3f3f3;
+  --accent:#59f1ff;
+  --accent-fg:#00181c;
+  --ring:#1e90ff33;
+  --border:#1b1b1b;
+}
+
+*{box-sizing:border-box}
+html,body,#root{height:100%}
+body{
+  margin:0;
+  font-family: ui-sans-serif, Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* Shell */
+.gpt-shell{
+  display:grid;
+  grid-template-columns: 280px 1fr;
+  height:100vh;
+}
+
+/* Sidebar */
+.gpt-side{
+  border-right:1px solid var(--border);
+  background:var(--panel);
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.brand{display:flex;align-items:center;gap:10px}
+.logo-dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#74f7ff,#5abfff,#6b5bff)}
+.brand-meta{display:flex;flex-direction:column}
+.brand-title{font-weight:700}
+.brand-sub{color:var(--muted);font-size:12px}
+
+.creators{display:flex;gap:12px;align-items:center}
+.creator{display:flex;flex-direction:column;gap:6px;align-items:center}
+.creator img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--border)}
+.creator-name{font-size:12px;color:var(--muted);text-align:center}
+
+.side-tools{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.side-search{
+  width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+  background:#0f0f0f;color:var(--text);outline:none;
+}
+.side-search:focus{border-color:#2a2a2a;box-shadow:0 0 0 3px var(--ring)}
+
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.new-chat{
+  margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+  background:#101010;color:var(--text);cursor:pointer;
+}
+.new-chat:hover{border-color:#2a2a2a}
+
+/* Main */
+.gpt-main{display:flex;flex-direction:column;height:100vh}
+
+.chat-list{
+  flex:1;overflow:auto;padding:24px;
+  display:flex;flex-direction:column;gap:16px;
+}
+
+/* Message rows */
+.row{display:flex;justify-content:center}
+.row.user .bubble{background:#111;border:1px solid #1a1a1a}
+.row.assistant .bubble{background:#0e1011;border:1px solid #1b1b1b}
+.row.system .bubble{background:#0b0b0b;border:1px dashed #1b1b1b;color:var(--muted)}
+
+.bubble{
+  width:min(850px, 100%);
+  border-radius:16px;
+  padding:16px 18px;
+  position:relative;
+}
+.bubble .text{white-space:pre-wrap;line-height:1.5}
+
+.bubble-actions{
+  position:absolute;top:8px;right:8px;display:flex;gap:6px;opacity:0.8
+}
+.icon-btn{
+  background:transparent;border:1px solid var(--border);color:var(--text);
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;
+}
+.icon-btn:hover{border-color:#2a2a2a}
+
+/* Inline sources */
+.sources-inline{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+.sources-inline .src-title{font-size:12px;color:var(--muted);margin-bottom:6px}
+.sources-inline ul{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.sources-inline a{
+  color:var(--accent);text-decoration:none;border:1px solid var(--border);
+  padding:4px 8px;border-radius:999px;font-size:12px;background:#071317;
+}
+.sources-inline a:hover{border-color:#223}
+
+/* Composer */
+.composer{
+  border-top:1px solid var(--border);
+  padding:16px 24px;
+  display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,0.6) 40%, rgba(0,0,0,0.9));
+}
+.composer-pill{
+  width:min(900px, 100%);
+  display:flex;align-items:center;gap:10px;margin:0 auto;
+  background:#0c0c0c;border:1px solid #1b1b1b;border-radius:16px;padding:10px 12px;
+}
+textarea.ask{
+  flex:1;min-height:24px;max-height:180px;resize:vertical;
+  background:transparent;border:none;color:var(--text);outline:none;font-size:15px;
+}
+.send{
+  border:none;background:#11cdef;color:#002329;border-radius:12px;padding:10px 14px;
+  cursor:pointer;opacity:0;transition:opacity .15s ease;
+}
+.send.visible{opacity:1}
+.send:disabled{opacity:0.4;cursor:not-allowed}
+
+.composer-hint{color:var(--muted);text-align:center;font-size:12px}
+
+/* Responsive */
+@media (max-width: 900px){
+  .gpt-shell{grid-template-columns:1fr}
+  .gpt-side{display:none}
+  .composer-pill{width:100%}
+}

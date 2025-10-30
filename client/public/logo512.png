@@ -1,0 +1,18 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(128 128) rotate(90) scale(118)">
+      <stop stop-color="#34a0ff"/>
+      <stop offset="1" stop-color="#0b1b34"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="36" fill="#05070a" stroke="#0d2749" stroke-width="2"/>
+  <circle cx="128" cy="128" r="86" fill="url(#g)" opacity="0.85" filter="url(#glow)"/>
+  <path d="M90 156c0-26 19-44 38-44s38 18 38 44" stroke="#cfe7ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="104" cy="112" r="10" fill="#e6f3ff"/>
+  <circle cx="152" cy="112" r="10" fill="#e6f3ff"/>
+  <text x="128" y="214" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="20" fill="#d6e6ff">Mbaza AI</text>
+</svg>
