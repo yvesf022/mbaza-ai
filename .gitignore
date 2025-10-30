@@ -28,3 +28,6 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+server/.env
+server/.env.bak
+server/.env.example
